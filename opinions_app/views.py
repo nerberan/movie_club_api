@@ -8,3 +8,4 @@ def random_opinion():
         offset_value = randrange(quantity)
         opinion = Opinion.query.offset(offset_value).first()
         return opinion
+    return None
