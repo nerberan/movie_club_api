@@ -19,12 +19,11 @@ def get_opinions():
     return jsonify({'opinions': opinions_list}), 200
 
 
-@app.route('/api/opinions/', method=['POST'])
+@app.route('/api/opinions/', methods=['POST'])
 def add_opinion():
-    data = request.get_json()
-    if 'title' not in data or 'text' not in data:
-        return jsonify({'error':
-                        'В запросе отсутствуют обязательные поля'}), 400
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or 'title' not in data or 'text' not in data:
+        return jsonify({'error': 'Поля title и text обязательны'}), 400
     opinion = Opinion()
     opinion.from_dict(data)
     db.session.add(opinion)
@@ -37,7 +36,7 @@ def get_opinion(id):
     opinion = Opinion.query.get(id)
     if opinion is None:
         return jsonify({'error': 'Мнение не найдено'}), 404
-    return jsonify({'opinion': opinion}), 200
+    return jsonify({'opinion': opinion.to_dict()}), 200
 
 
 @app.route('/api/opinions/<int:id>/', methods=['PATCH'])
